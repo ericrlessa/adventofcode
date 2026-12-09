@@ -27,16 +27,16 @@ public class App {
         return result.stream().mapToInt(Integer::intValue).sum();
     }
 
-    public static void pressAllUnlimited(List<MicrowaveButton> buttonsFunctions, Set<Integer> numbers, Integer currentValue, Set<Integer> memo){
+    public static void pressAllUnlimited(List<MicrowaveButton> buttonsFunctions, Set<Integer> numbers, Integer displayValue, Set<Integer> memo){
 
-        if(currentValue.compareTo(9999) > 0 || memo.contains(currentValue)){
+        if(displayValue.compareTo(9999) > 0 || memo.contains(displayValue)){
             return;
         }
 
-        memo.add(currentValue);
+        memo.add(displayValue);
 
         for(MicrowaveButton b : buttonsFunctions){
-            int v = b.press(currentValue);
+            int v = b.press(displayValue);
             
             if(v <= 9999){
                 numbers.add(v);
