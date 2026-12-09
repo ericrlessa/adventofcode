@@ -10,9 +10,40 @@ public class App {
 
     public static void main(String[] args) {
         
-        long result = pressAllThreeButtonsSequences("[oct] [0->7] [1->9] [bksp] [*9] [/2] [4] [9] [*8]");
-        System.out.println("Result: " + result);
+        List<MicrowaveButton> buttonsFunctions = extractButtonsFunctions("[oct] [0->7] [1->9] [bksp] [*9] [/2] [4] [9] [*8]");
         
+        Set<Integer> result = new HashSet<>();
+        pressAllUnlimited(buttonsFunctions, result, 0, new HashSet<>());
+
+        System.out.println("Result: " + result.stream().mapToInt(Integer::intValue).sum());
+    }
+
+    public static Integer pressAllUnlimited(String buttons){
+        List<MicrowaveButton> buttonsFunctions = extractButtonsFunctions(buttons);
+        
+        Set<Integer> result = new HashSet<>();
+        pressAllUnlimited(buttonsFunctions, result, 0, new HashSet<>());
+
+        return result.stream().mapToInt(Integer::intValue).sum();
+    }
+
+    public static void pressAllUnlimited(List<MicrowaveButton> buttonsFunctions, Set<Integer> numbers, Integer currentValue, Set<Integer> memo){
+
+        if(currentValue.compareTo(9999) > 0 || memo.contains(currentValue)){
+            return;
+        }
+
+        memo.add(currentValue);
+
+        for(MicrowaveButton b : buttonsFunctions){
+            int v = b.press(currentValue);
+            
+            if(v <= 9999){
+                numbers.add(v);
+                pressAllUnlimited(buttonsFunctions, numbers, v, memo);
+            }
+        }
+
     }
 
     public static long pressAllThreeButtonsSequences(String buttons){
@@ -38,8 +69,6 @@ public class App {
                 }
             }   
         }
-
-//        numbers.stream().sorted().forEach(System.out::println);
 
         return numbers.stream().mapToLong(Long::longValue).sum();
     }

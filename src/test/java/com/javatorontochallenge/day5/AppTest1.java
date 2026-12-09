@@ -15,4 +15,14 @@ public class AppTest1 {
         assertEquals(29137, App.pressAllThreeButtonsSequences("[oct] [0->7] [1->9] [bksp] [*9] [/2] [4] [9] [*8]"));
     }
 
+    @Test 
+    public void testDay5_3(){
+        assertEquals(35332647, App.pressAllUnlimited("[9] [*9] [/2] [1->9] [oct] [bksp]"));
+    }
+
+    @Test 
+    public void testDay5_4(){
+        assertEquals(39690633, App.pressAllUnlimited("[oct] [0->7] [1->9] [bksp] [*9] [/2] [4] [9] [*8]"));
+    }
+
 }
