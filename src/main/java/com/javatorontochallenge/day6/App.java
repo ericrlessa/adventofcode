@@ -18,9 +18,108 @@ public class App {
 
     public static void main(String[] args) {
         
-        Integer id = App.findIdInMiddleGrid("/day6/input.txt");
-        System.out.println("Result: " + id);
+        // Integer id = App.findIdInMiddleGrid("/day6/input.txt");
+        // System.out.println("Result: " + id);
 
+        System.out.println(App.findShortestPath("/day6/input.txt", 1, 2));
+
+        defineCoordinatesGrid("/day6/input.txt");
+    }
+
+    public static int gridDimension(String file){
+        List<String> inputLines = extractFile(file);
+
+        Map<Integer, List<Integer>> graph = createGraph(inputLines);
+
+        int result = gridDimension(graph);
+
+        System.out.println("Total elements: " + graph.keySet().size());
+        System.out.println("Grid Dimension: " + result);
+
+        return result;
+    }
+
+    public static int gridDimension(Map<Integer, List<Integer>> graph){
+        return Double.valueOf(Math.sqrt(graph.keySet().size())).intValue();
+    }
+
+    public static void defineCoordinatesGrid(String file){
+        List<String> inputLines = extractFile(file);
+
+        Map<Integer, List<Integer>> graph = createGraph(inputLines);
+
+        Map<Integer, Pair<Integer, Integer>> coordinates = new HashMap<>();
+
+        Set<Integer> coordinatesSet = new HashSet<>();
+
+        List<Integer> corners = findCorners(graph);
+
+        Integer zeroZeroVertex = corners.getFirst();
+
+        int d = gridDimension(graph);
+
+        List<Integer> axisX = findShortestPath(graph, zeroZeroVertex, corners.get(1));
+
+        if(axisX.size() != d){
+            axisX = findShortestPath(graph, zeroZeroVertex, corners.get(2));
+        }
+
+        coordinates.put(zeroZeroVertex, Pair.create(0, 0));
+
+        //first line
+        for(int j = 0; j < d; j++){
+            Integer x = axisX.get(j);
+            coordinates.put(x, Pair.create(j, 0));
+            coordinatesSet.add(x);
+        }
+
+        for(int y = 1; y < d; y++){
+            Integer firstNextLine = null, lastNextLine = null;
+            for(Integer c : graph.get(axisX.getFirst())){
+                if(coordinatesSet.add(c)){
+                    firstNextLine = c;
+                    break;
+                }
+            }
+            for(Integer c : graph.get(axisX.getLast())){
+                if(coordinatesSet.add(c)){
+                    lastNextLine = c;
+                    break;
+                }
+            } 
+
+            axisX = findShortestPath(graph, firstNextLine, lastNextLine);
+            for(int x = 0; x < d; x++){
+                Integer vertex = axisX.get(x);
+                coordinates.put(vertex, Pair.create(x, y));
+                coordinatesSet.add(vertex);
+            }
+        }
+
+        System.out.println(coordinates.get(1));
+        System.out.println(coordinates.get(2));
+        System.out.println(coordinates.get(3));
+
+        for(Integer k :  coordinates.keySet()){
+            Pair<Integer, Integer> p = coordinates.get(k);
+            coordinates.put(k, Pair.create(20 + p.getLeft(), 66 - p.getRight()));
+        }
+
+        System.out.println(coordinates.get(1));
+        System.out.println(coordinates.get(2));
+        System.out.println(coordinates.get(3));
+
+
+        System.out.println("Result: " + coordinates.get(2026));
+
+    }
+
+    public static int findShortestPath(String file, int origin, int destiny){
+        List<String> inputLines = extractFile(file);
+
+        Map<Integer, List<Integer>> graph = createGraph(inputLines);
+
+        return findShortestPath(graph, 1, 2).size();
     }
 
     public static Integer findIdInMiddleGrid(String file){
@@ -100,7 +199,7 @@ public class App {
         for(Integer candidate : candidatesToMiddleGrid){
             Integer distance = null;
             for(Integer corner : corners){
-                Integer d = findShortestPath(graph, candidate, corner);
+                Integer d = findShortestPath(graph, candidate, corner).size();
                 if(distance == null){
                     distance = d;
                 }else{
@@ -118,30 +217,45 @@ public class App {
         throw new RuntimeException("Graph error. No vertex in the middle.");
     }
 
-    private static int findShortestPath(Map<Integer, List<Integer>> graph, Integer origin, Integer destiny){
+    record VertexVisited(VertexVisited parent, Integer vertex, Integer level){};    
 
-        LinkedList<Pair<Integer, Integer>> verticesToVisit = new LinkedList<>();
+    private static List<Integer> findShortestPath(Map<Integer, List<Integer>> graph, Integer origin, Integer destiny){
+
+        LinkedList<VertexVisited> verticesToVisit = new LinkedList<>();
         Set<Integer> visited = new HashSet<>();
         
-        verticesToVisit.add(Pair.create(origin, 0));
+        verticesToVisit.add(new VertexVisited(null, origin, 0));
 
         while(!verticesToVisit.isEmpty()){
 
-            Pair<Integer, Integer> v = verticesToVisit.poll();
-            final int nextLevel = v.getRight() + 1;
+            VertexVisited v = verticesToVisit.poll();
+            final int nextLevel = v.level + 1;
 
-            for(Integer connection : graph.get(v.getLeft())){
+            for(Integer connection : graph.get(v.vertex)){
                 if(visited.add(connection)){
-                    verticesToVisit.add(Pair.create(connection, nextLevel));
+                    verticesToVisit.add(new VertexVisited(v, connection, nextLevel));
                 }
             }
 
-            if(v.getLeft().equals(destiny)){
-                return v.getRight();
+            if(v.vertex.equals(destiny)){
+                return extractPath(v);
             }
         }
 
         throw new RuntimeException("Destiny not found!");
+    }
+
+    private static List<Integer> extractPath(VertexVisited v){
+        List<Integer> result = new ArrayList<>();
+
+        while(v.parent != null){
+            result.addFirst(v.vertex);
+            v = v.parent;
+        }
+
+        result.addFirst(v.vertex);
+
+        return result;
     }
 
 
