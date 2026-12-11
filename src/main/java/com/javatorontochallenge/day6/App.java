@@ -13,6 +13,9 @@ import java.util.Map;
 import java.util.Set;
 
 import org.graalvm.collections.Pair;
+import org.locationtech.jts.geom.Coordinate;
+import org.locationtech.jts.geom.util.AffineTransformation;
+import org.locationtech.jts.geom.util.AffineTransformationBuilder;
 
 public class App {
 
@@ -23,7 +26,21 @@ public class App {
 
         System.out.println(App.findShortestPath("/day6/input.txt", 1, 2));
 
-        defineCoordinatesGrid("/day6/input.txt");
+       Map<Integer, Pair<Integer, Integer>> coordinates = defineCoordinatesGrid("/day6/input.txt",
+            1, Pair.create(47, 30),
+            2, Pair.create(29, 59),
+            3, Pair.create(56, 35)
+        );
+
+        System.out.println("Result: " + coordinates.get(2026));
+
+        coordinates = App.defineCoordinatesGrid("/day6/test1.txt",
+                1, Pair.create(11, 20),
+                2, Pair.create(10, 22),
+                3, Pair.create(12, 20));
+
+        System.out.println("Result: " + coordinates.get(7));
+
     }
 
     public static int gridDimension(String file){
@@ -43,7 +60,14 @@ public class App {
         return Double.valueOf(Math.sqrt(graph.keySet().size())).intValue();
     }
 
-    public static void defineCoordinatesGrid(String file){
+    public static Map<Integer, Pair<Integer, Integer>> defineCoordinatesGrid(String file, 
+        Integer id1,
+        Pair<Integer, Integer> coordinate1,
+        Integer id2,
+        Pair<Integer, Integer> coordinate2,
+        Integer id3,
+        Pair<Integer, Integer> coordinate3
+    ){
         List<String> inputLines = extractFile(file);
 
         Map<Integer, List<Integer>> graph = createGraph(inputLines);
@@ -96,22 +120,33 @@ public class App {
             }
         }
 
-        System.out.println(coordinates.get(1));
-        System.out.println(coordinates.get(2));
-        System.out.println(coordinates.get(3));
+
+        AffineTransformation transf = getAffineTransformation(coordinates.get(id1), coordinates.get(id2), coordinates.get(id3), coordinate1, coordinate2, coordinate3);
 
         for(Integer k :  coordinates.keySet()){
             Pair<Integer, Integer> p = coordinates.get(k);
-            coordinates.put(k, Pair.create(20 + p.getLeft(), 66 - p.getRight()));
+            
+            Coordinate newPoint = new Coordinate(p.getLeft(), p.getRight());
+            Coordinate result = transf.transform(newPoint, new Coordinate());
+
+            coordinates.put(k, Pair.create(Double.valueOf(result.getX()).intValue(), Double.valueOf(result.getY()).intValue()));
         }
 
-        System.out.println(coordinates.get(1));
-        System.out.println(coordinates.get(2));
-        System.out.println(coordinates.get(3));
+        return coordinates;
 
+    }
 
-        System.out.println("Result: " + coordinates.get(2026));
+    public static AffineTransformation getAffineTransformation(Pair<Integer, Integer> src1, 
+        Pair<Integer, Integer> src2, Pair<Integer, Integer> src3, Pair<Integer, Integer> dst1,
+        Pair<Integer, Integer> dst2, Pair<Integer, Integer> dst3){
+            
+        AffineTransformationBuilder builder = new AffineTransformationBuilder(
+            new Coordinate(src1.getLeft(), src1.getRight()), new Coordinate(src2.getLeft(), src2.getRight()), new Coordinate(src3.getLeft(), src3.getRight()),
+            new Coordinate(dst1.getLeft(), dst1.getRight()), new Coordinate(dst2.getLeft(), dst2.getRight()), new Coordinate(dst3.getLeft(), dst3.getRight())
+        );
 
+        AffineTransformation transform = builder.getTransformation();
+        return transform;
     }
 
     public static int findShortestPath(String file, int origin, int destiny){
