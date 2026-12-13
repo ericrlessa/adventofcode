@@ -13,13 +13,13 @@ public class App {
 
     public static void main(String[] args) {
         
-        Instruction.Coordinate c = findShovelCoordinate("/day7/input.txt"); 
-        System.out.println(c);
-        
+        // Instruction.Coordinate c = findShovelCoordinate("/day7/input.txt"); 
+        // System.out.println(c);
+        findGiantXCoordinate("/day7/input.txt");
 
     }
 
-    public static Map<String, Instruction.Coordinate> findCoordinatesByLocation(String file){
+    public static Instruction.Coordinate findCoordinatesByLocation(String file, String location){
         List<String> instructionsDescList = readFile(file);
 
         List<Instruction> instructions = instructionsDescList.stream().map(Instruction::create).collect(Collectors.toList());
@@ -34,24 +34,34 @@ public class App {
 
         atList.stream().forEach(i -> coordinatesByLocation.put(i.location(), i.at()));
 
-        while(coordinatesByLocation.get(Instruction.SHOVEL) == null){
+        while(coordinatesByLocation.get(location) == null){
             processFrom(fromList, coordinatesByLocation);
             processBetween(betweenList, coordinatesByLocation);
         }
 
-        return coordinatesByLocation;
+        return coordinatesByLocation.get(location);
     }
 
     public static Instruction.Coordinate findShovelCoordinate(String file){
-        return findCoordinatesByLocation(file).get(Instruction.SHOVEL);
+        return findCoordinatesByLocation(file, Instruction.SHOVEL);
+    }
+
+    public static Instruction.Coordinate findGiantXCoordinate(String file){
+        return findCoordinatesByLocation(file, "X");
     }
 
     private static void processFrom(List<Instruction> fromList,
             Map<String, Instruction.Coordinate> coordinatesByLocation) {
         fromList.stream().forEach(i -> {
-            Instruction.Coordinate c = coordinatesByLocation.get(i.from().sourceLocation());
-            if(c != null){
-                coordinatesByLocation.put(i.location(), i.from(c));
+
+            Instruction.Coordinate sourceCoordinate = coordinatesByLocation.get(i.from().sourceLocation());
+            if(sourceCoordinate != null){
+                coordinatesByLocation.put(i.location(), i.from(sourceCoordinate));
+            }else{
+                Instruction.Coordinate locationCoordinate = coordinatesByLocation.get(i.location());
+                if(locationCoordinate != null){
+                    coordinatesByLocation.put(i.from().sourceLocation(), i.fromInverted(locationCoordinate));
+                }
             }
         });
     }
@@ -59,10 +69,35 @@ public class App {
     private static void processBetween(List<Instruction> betweenList,
             Map<String, Instruction.Coordinate> coordinatesByLocation) {
         betweenList.stream().forEach(i -> {
+
+
             Instruction.Coordinate from = coordinatesByLocation.get(i.between().fromLocation());
             Instruction.Coordinate to = coordinatesByLocation.get(i.between().toLocation());
             if(from != null && to != null){
                 coordinatesByLocation.put(i.location(), i.between(from, to));
+            }else{
+                Instruction.Coordinate leftSide = coordinatesByLocation.get(i.location());
+                if(leftSide != null){
+                    if(from != null){
+                        coordinatesByLocation.put(i.between().toLocation(), i.betweenInverted(leftSide, from));
+                    }else if(to != null){
+                        coordinatesByLocation.put(i.between().fromLocation(), i.betweenInverted(leftSide, to));
+                    }
+                }else{
+                    List<Instruction> otherBetween = betweenList.stream().filter(other ->
+                            ( other.between().fromLocation().equals(i.between().fromLocation())
+                            && other.between().toLocation().equals(i.between().toLocation()) 
+                            ||
+                            other.between().fromLocation().equals(i.between().toLocation())
+                            && other.between().toLocation().equals(i.between().fromLocation()) 
+                            )
+                            && !other.location().equals(i.location())
+                            && coordinatesByLocation.get(other.location()) != null
+                    ).collect(Collectors.toList());
+                    if(!otherBetween.isEmpty()){
+                        coordinatesByLocation.put(i.location(), coordinatesByLocation.get(otherBetween.getFirst().location()));
+                    }
+                }
             }
         });
     }

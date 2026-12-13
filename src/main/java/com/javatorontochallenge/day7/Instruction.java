@@ -12,11 +12,14 @@ public class Instruction {
 
     private Operation op;
 
+    private String desc;
+
     public final static String SHOVEL = "SHOVEL";
 
     private Instruction(){}
 
     public static Instruction create(String instructionDesc){
+
 
         if(!instructionDesc.contains("at")
         && !instructionDesc.contains("from")
@@ -25,6 +28,8 @@ public class Instruction {
         }
 
         Instruction inst = new Instruction();
+
+        inst.desc = instructionDesc;
 
         String[] parts = instructionDesc.split(" ");
 
@@ -73,6 +78,17 @@ public class Instruction {
         return new Coordinate(newLatitude, newLongitude);
     }
 
+    public Coordinate fromInverted(Coordinate coordinate){
+        if(!(this.op instanceof FROM)){
+            throw new UnsupportedOperationException();
+        }
+
+        Integer newLatitude  = this.from().coordinate.latitude * -1 + coordinate.latitude;
+        Integer newLongitude = this.from().coordinate.longitude * -1 + coordinate.longitude;
+
+        return new Coordinate(newLatitude, newLongitude);
+    }
+
 
     public BETWEEN between(){
         if(!(this.op instanceof BETWEEN)){
@@ -89,6 +105,17 @@ public class Instruction {
 
         Integer newLatitude =   (from.latitude + to.latitude) / 2;
         Integer newLongitude =  (from.longitude + to.longitude) / 2;
+
+        return new Coordinate(newLatitude, newLongitude);
+    }
+
+    public Coordinate betweenInverted(Coordinate leftSideLocation, Coordinate fromTo){
+        if(!(this.op instanceof BETWEEN)){
+            throw new UnsupportedOperationException();
+        }
+
+        Integer newLatitude =   leftSideLocation.latitude * 2 - fromTo.latitude;
+        Integer newLongitude =  leftSideLocation.longitude * 2 - fromTo.longitude;
 
         return new Coordinate(newLatitude, newLongitude);
     }
@@ -117,4 +144,9 @@ public class Instruction {
         return this.op;
     }
 
+    @Override
+    public String toString(){
+        // return this.location() + " - " + this.op().getClass().getSimpleName();
+        return this.desc;
+    }
 }
