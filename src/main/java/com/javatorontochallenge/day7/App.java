@@ -15,7 +15,7 @@ public class App {
         
         // Instruction.Coordinate c = findShovelCoordinate("/day7/input.txt"); 
         // System.out.println(c);
-        findGiantXCoordinate("/day7/input.txt");
+        // findGiantXCoordinate("/day7/input.txt");
 
     }
 
