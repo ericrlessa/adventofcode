@@ -24,11 +24,11 @@ public class App {
 
         List<Instruction> instructions = instructionsDescList.stream().map(Instruction::create).collect(Collectors.toList());
 
-        List<Instruction> atList = instructions.stream().filter(i -> i.op() instanceof Instruction.AT).collect(Collectors.toList());
+        List<Instruction> atList = instructions.stream().filter(i -> i.isAT()).collect(Collectors.toList());
 
-        List<Instruction> fromList = instructions.stream().filter(i -> i.op() instanceof Instruction.FROM).collect(Collectors.toList());
+        List<Instruction> fromList = instructions.stream().filter(i -> i.isFROM()).collect(Collectors.toList());
 
-        List<Instruction> betweenList = instructions.stream().filter(i -> i.op() instanceof Instruction.BETWEEN).collect(Collectors.toList());
+        List<Instruction> betweenList = instructions.stream().filter(i -> i.isBETWEEN()).collect(Collectors.toList());
 
         Map<String, Instruction.Coordinate> coordinatesByLocation = new HashMap<>();
 
