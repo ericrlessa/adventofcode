@@ -16,7 +16,14 @@ public class App {
         char[][] grid = readFile(file);
 
         Mainboard board = new Mainboard(grid);
-        return board.calculateTimeToPrint();
+        return board.calculateTimeToPrintFirstPart();
+    }
+
+    public static long calculateTimeToPrintFull(String file){
+        char[][] grid = readFile(file);
+
+        Mainboard board = new Mainboard(grid);
+        return board.calculateTimeToPrintFull();
     }
 
     static char[][] readFile(String file){
