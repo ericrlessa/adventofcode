@@ -1,6 +1,7 @@
 package com.javatorontochallenge.day9;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
@@ -248,42 +249,29 @@ public class Mainboard {
                 TraceStatus left = left(position.i, position.j);
                 TraceStatus right = right(position.i, position.j);
 
-                List<Position> bestNodesOrder = new ArrayList<>();
+                List<PositionCost> bestNodesOrder = new ArrayList<>();
 
                 if (above.available) {
                     Position p = new Position(position.i - 1, position.j, position, position.length + 1);
-                    if(above.isDamaged){
-                       bestNodesOrder.addFirst(p);
-                    }else{
-                       bestNodesOrder.addLast(p);
-                    }
+                    bestNodesOrder.add(totalCost(p, visited));
                 }
                 if (below.available) {
                     Position p = new Position(position.i + 1, position.j, position, position.length + 1);
-                    if(above.isDamaged){
-                       bestNodesOrder.addFirst(p);
-                    }else{
-                       bestNodesOrder.addLast(p);
-                    }
+                    bestNodesOrder.add(totalCost(p, visited));
                 }
                 if (left.available) {
                     Position p = new Position(position.i, position.j - 1, position, position.length + 1);
-                    if(above.isDamaged){
-                       bestNodesOrder.addFirst(p);
-                    }else{
-                       bestNodesOrder.addLast(p);
-                    }
+                    bestNodesOrder.add(totalCost(p, visited));
                 }
                 if (right.available) {
                     Position p = new Position(position.i, position.j + 1, position, position.length + 1);
-                    if(above.isDamaged){
-                       bestNodesOrder.addFirst(p);
-                    }else{
-                       bestNodesOrder.addLast(p);
-                    }
+                    bestNodesOrder.add(totalCost(p, visited));
                 }
 
-                bestNodesOrder.forEach(p -> stack.push(p));
+                //worse cost go first to the stack so it process later.
+                bestNodesOrder.sort(Comparator.comparing(PositionCost::cost).reversed());
+
+                bestNodesOrder.forEach(i -> stack.push(i.p));
 
             } else if (!isObstruction(position.i, position.j)) {
                 boolean fromBelow, fromAbove, fromLeft, fromRight;
@@ -357,6 +345,34 @@ public class Mainboard {
         }
         
         throw new IllegalStateException("Deu ruim!");
+    }
+
+    record PositionCost(Position p, int cost){}
+
+    PositionCost totalCost(Position p, boolean visited[][]){
+        if(!isDamaged(p.i, p.j)){
+            return new PositionCost(p, 0);
+        }else{
+            int cost = 0;
+            cost += cost(p.i - 1, p.j, visited);
+            cost += cost(p.i + 1, p.j, visited);
+            cost += cost(p.i, p.j - 1, visited);
+            cost += cost(p.i, p.j + 1, visited);
+            return new PositionCost(p, cost);
+        }
+    }
+
+    int cost(int i, int j, boolean visited[][]){
+        if(i < 0 || i > this.lastJ
+            || j < 0 || j > this.lastJ
+        ){
+            return 0;
+        }
+
+        if(isDamaged(i, j) && !visited[i][j])
+            return 1;
+        else
+            return 0;
     }
 
     void review(int i, int j) {
