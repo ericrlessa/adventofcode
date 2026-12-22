@@ -1,6 +1,8 @@
 package com.javatorontochallenge.day9;
 
+import java.util.ArrayList;
 import java.util.LinkedList;
+import java.util.List;
 
 public class Mainboard {
 
@@ -246,20 +248,42 @@ public class Mainboard {
                 TraceStatus left = left(position.i, position.j);
                 TraceStatus right = right(position.i, position.j);
 
-                
+                List<Position> bestNodesOrder = new ArrayList<>();
+
                 if (above.available) {
-                    stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                    Position p = new Position(position.i - 1, position.j, position, position.length + 1);
+                    if(above.isDamaged){
+                       bestNodesOrder.addFirst(p);
+                    }else{
+                       bestNodesOrder.addLast(p);
+                    }
                 }
                 if (below.available) {
-                    stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                    Position p = new Position(position.i + 1, position.j, position, position.length + 1);
+                    if(above.isDamaged){
+                       bestNodesOrder.addFirst(p);
+                    }else{
+                       bestNodesOrder.addLast(p);
+                    }
                 }
                 if (left.available) {
-                    stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                    Position p = new Position(position.i, position.j - 1, position, position.length + 1);
+                    if(above.isDamaged){
+                       bestNodesOrder.addFirst(p);
+                    }else{
+                       bestNodesOrder.addLast(p);
+                    }
                 }
                 if (right.available) {
-                    stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                    Position p = new Position(position.i, position.j + 1, position, position.length + 1);
+                    if(above.isDamaged){
+                       bestNodesOrder.addFirst(p);
+                    }else{
+                       bestNodesOrder.addLast(p);
+                    }
                 }
 
+                bestNodesOrder.forEach(p -> stack.push(p));
 
             } else if (!isObstruction(position.i, position.j)) {
                 boolean fromBelow, fromAbove, fromLeft, fromRight;
