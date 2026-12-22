@@ -128,7 +128,7 @@ public class Mainboard {
                 if (isObstruction(i, j)) {
                     visited[i][j] = true;
                     count++;
-                } else if (position == null && isDamaged(i, j)) {
+                } else if (position == null && !isDamaged(i, j)) {
                     position = new Position(i, j, null, 0);
                 }
             }
@@ -272,17 +272,31 @@ public class Mainboard {
                 fromBelow = fromAbove = fromLeft = fromRight = false;
                 Position p = position;
 
-                if (p.parent.i == p.i + 1) {
-                    fromBelow = true;
-                }
-                if (p.parent.i == p.i - 1) {
-                    fromAbove = true;
-                }
-                if (p.parent.j == p.j + 1) {
-                    fromRight = true;
-                }
-                if (p.parent.j == p.j - 1) {
-                    fromLeft = true;
+                if(p.parent == null){
+                    switch (this.grid[position.i][position.j]){
+                        case Trace.VERTICAL_TRACE: ;
+                        case Trace.Corner.BELOW_LEFT: ;
+                        case Trace.Corner.BELOW_RIGHT:  fromBelow = true;
+                        break;
+                        case Trace.HORIZONTAL_TRACE: ;
+                        case Trace.Corner.ABOVE_LEFT: fromLeft = true;
+                        break;                        
+                        case Trace.Corner.ABOVE_RIGHT: fromRight = true;
+                        break;
+                    }
+                }else{
+                    if (p.parent.i == p.i + 1) {
+                        fromBelow = true;
+                    }
+                    if (p.parent.i == p.i - 1) {
+                        fromAbove = true;
+                    }
+                    if (p.parent.j == p.j + 1) {
+                        fromRight = true;
+                    }
+                    if (p.parent.j == p.j - 1) {
+                        fromLeft = true;
+                    }
                 }
 
                 if (fromBelow) {
