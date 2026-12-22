@@ -135,12 +135,12 @@ public class Mainboard {
         }
 
         Position p = findPath(position, visited, count);
-        if(!validatePath(p, true)){
+        if(!validatePath(p)){
             throw new IllegalStateException("Error in Graph!");
         }
     }
 
-    private boolean validatePath(Position p, boolean changeGrid) {
+    private boolean validatePath(Position p) {
         Position child = null;
         Position first = null;
         while (p != null) {
@@ -182,23 +182,17 @@ public class Mainboard {
                 }
 
                 if (fromBelow && toAbove || fromAbove && toBelow) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.VERTICAL_TRACE;
+                    this.grid[p.i][p.j] = Trace.VERTICAL_TRACE;
                 } else if (fromLeft && toRight || fromRight && toLeft) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.HORIZONTAL_TRACE;
+                    this.grid[p.i][p.j] = Trace.HORIZONTAL_TRACE;
                 } else if (fromBelow && toRight || fromRight && toBelow) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
+                    this.grid[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
                 } else if (fromBelow && toLeft || fromLeft && toBelow) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.Corner.BELOW_LEFT;
+                    this.grid[p.i][p.j] = Trace.Corner.BELOW_LEFT;
                 } else if (fromAbove && toLeft || fromLeft && toAbove) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
+                    this.grid[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
                 } else if (fromAbove && toRight || fromRight && toAbove) {
-                    if(changeGrid)
-                        this.grid[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
+                    this.grid[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
                 } else {
                     return false;
                 }
