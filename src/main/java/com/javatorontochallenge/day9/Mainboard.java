@@ -1,22 +1,21 @@
 package com.javatorontochallenge.day9;
 
 import java.util.Arrays;
-
+import java.util.LinkedList;
 
 public class Mainboard {
-
 
     private char[][] grid;
     private int lastI;
     private int lastJ;
 
-    public Mainboard(char[][] grid){
+    public Mainboard(char[][] grid) {
         this.grid = grid;
         this.lastI = grid.length - 1;
         this.lastJ = grid[0].length - 1;
     }
 
-    public long calculateTimeToPrintFirstPart(){
+    public long calculateTimeToPrintFirstPart() {
         deduceShapeTraces();
         return calculateFactorTime();
     }
@@ -24,8 +23,8 @@ public class Mainboard {
     private long calculateFactorTime() {
         int[][] factors = calculateFactor();
         long result = 0;
-        for(int i = 0; i < grid.length; i++){
-            for(int j = 0; j < grid[0].length; j++){
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[0].length; j++) {
                 final int time = getTime(i, j);
                 final int factor = factors[i][j];
                 result += (time * factor);
@@ -34,7 +33,7 @@ public class Mainboard {
         return result;
     }
 
-    public long calculateTimeToPrintFull(){
+    public long calculateTimeToPrintFull() {
         deduceShapeTraces();
         System.out.println(Arrays.deepToString(this.grid));
         deduceOthers();
@@ -43,8 +42,8 @@ public class Mainboard {
         return calculateFactorTime();
     }
 
-    int getTime(int i, int j){
-        switch(this.grid[i][j]){
+    int getTime(int i, int j) {
+        switch (this.grid[i][j]) {
             case Trace.VERTICAL_TRACE:
                 return Trace.Time.VERTICAL_TRACE;
             case Trace.HORIZONTAL_TRACE:
@@ -62,22 +61,21 @@ public class Mainboard {
         }
     }
 
-    void deduceShapeTraces(){
-        for(int i = 0; i < grid.length; i++){
-            for(int j = 0; j < grid[0].length; j++){
+    void deduceShapeTraces() {
+        for (int i = 0; i < grid.length; i++) {
+            for (int j = 0; j < grid[0].length; j++) {
                 deduce(i, j);
             }
         }
     }
 
     void deduce(int i, int j) {
-        if(i < 0 || i > this.lastI ||
-           j < 0 || j > this.lastJ
-        ){
+        if (i < 0 || i > this.lastI ||
+                j < 0 || j > this.lastJ) {
             return;
         }
 
-        if(isDamaged(i, j)){
+        if (isDamaged(i, j)) {
             TraceStatus above = above(i, j);
             TraceStatus below = below(i, j);
             TraceStatus left = left(i, j);
@@ -97,281 +95,279 @@ public class Mainboard {
             final boolean adjacentAboveLeft = above.validTrace && left.validTrace;
             final boolean adjacentAboveRight = above.validTrace && right.validTrace;
 
-            if(aboveBelow || adjacentAboveBelow){
+            if (aboveBelow || adjacentAboveBelow) {
                 grid[i][j] = Trace.VERTICAL_TRACE;
                 review(i, j);
-            }else if(leftRight || adjacentLeftRight){
+            } else if (leftRight || adjacentLeftRight) {
                 grid[i][j] = Trace.HORIZONTAL_TRACE;
                 review(i, j);
-            }else if(belowRight || adjacentBelowRight){
+            } else if (belowRight || adjacentBelowRight) {
                 grid[i][j] = Trace.Corner.BELOW_RIGHT;
                 review(i, j);
-            }else if(belowLeft || adjacentBelowLeft){
+            } else if (belowLeft || adjacentBelowLeft) {
                 grid[i][j] = Trace.Corner.BELOW_LEFT;
                 review(i, j);
-            }else if(aboveLeft || adjacentAboveLeft){
+            } else if (aboveLeft || adjacentAboveLeft) {
                 grid[i][j] = Trace.Corner.ABOVE_LEFT;
                 review(i, j);
-            }else if(aboveRight || adjacentAboveRight){
+            } else if (aboveRight || adjacentAboveRight) {
                 grid[i][j] = Trace.Corner.ABOVE_RIGHT;
                 review(i, j);
             }
         }
     }
 
-    record Position(int i, int j, Position parent){}
+ 
 
-    void deduceOthers(){
+    record Position(int i, int j, Position parent, int length) {
+    }
 
-        boolean visited [][] = new boolean [this.grid.length][this.grid[0].length];
+    void deduceOthers() {
+
+        boolean visited[][] = new boolean[this.grid.length][this.grid[0].length];
         Position position = null;
         int count = 0;
-        for(int i = 0; i < this.grid.length; i++){
-            for(int j = 0; j < this.grid[0].length; j++){
-                if(isObstruction(i, j)){                   
+        for (int i = 0; i < this.grid.length; i++) {
+            for (int j = 0; j < this.grid[0].length; j++) {
+                if (isObstruction(i, j)) {
                     visited[i][j] = true;
                     count++;
-                }else if(position == null && isDamaged(i, j)){
-                    position = new Position(i, j, null);
+                } else if (position == null && isDamaged(i, j)) {
+                    position = new Position(i, j, null, 0);
                 }
             }
         }
 
         Position p = findPath(position, visited, count);
+        if(!validatePath(p, true)){
+            throw new IllegalStateException("Error in Graph!");
+        }
+    }
+
+    private boolean validatePath(Position p, boolean changeGrid) {
         Position child = null;
         Position first = null;
-        while(p != null){
-            if(child == null){
+        while (p != null) {
+            if (child == null) {
                 child = p;
                 first = p;
                 p = p.parent;
-            }else{
+            } else {
+                System.out.println("(" + p.i + "," + p.j + ")");
                 boolean fromBelow, fromAbove, fromLeft, fromRight;
                 fromBelow = fromAbove = fromLeft = fromRight = false;
-                if(child.i == p.i + 1){
+                if (child.i == p.i + 1) {
                     fromBelow = true;
                 }
-                if(child.i == p.i - 1){
+                if (child.i == p.i - 1) {
                     fromAbove = true;
                 }
-                if(child.j == p.j + 1){
+                if (child.j == p.j + 1) {
                     fromRight = true;
                 }
-                if(child.j == p.j - 1){
+                if (child.j == p.j - 1) {
                     fromLeft = true;
                 }
 
                 boolean toBelow, toAbove, toLeft, toRight;
                 toBelow = toAbove = toLeft = toRight = false;
-                Position parent = p.parent != null ? p.parent : first.parent;//comeback to the first closing loop
-                if(parent.i == p.i + 1){
+
+                Position parent = p.parent != null ? p.parent : first.parent;// comeback to the first closing loop
+                if (parent.i == p.i + 1) {
                     toBelow = true;
                 }
-                if(parent.i == p.i - 1){
+                if (parent.i == p.i - 1) {
                     toAbove = true;
                 }
-                if(parent.j == p.j + 1){
+                if (parent.j == p.j + 1) {
                     toRight = true;
                 }
-                if(parent.j == p.j - 1){
+                if (parent.j == p.j - 1) {
                     toLeft = true;
                 }
 
-                if(fromBelow && toAbove || fromAbove && toBelow){
-                    this.grid[p.i][p.j] = Trace.VERTICAL_TRACE;
-                }else if(fromLeft && toRight || fromRight && toLeft){
-                    this.grid[p.i][p.j] = Trace.HORIZONTAL_TRACE;
-                }else if(fromBelow && toRight || fromRight && toBelow){
-                    this.grid[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
-                }else if(fromBelow && toLeft || fromLeft && toBelow){
-                    this.grid[p.i][p.j] = Trace.Corner.BELOW_LEFT;
-                }else if(fromAbove && toLeft || fromLeft && toAbove){
-                    this.grid[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
-                }else if(fromAbove && toRight || fromRight && toAbove){
-                    this.grid[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
-                }else{
-                    throw new IllegalStateException("Error in the mainboard!");
+                if (fromBelow && toAbove || fromAbove && toBelow) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.VERTICAL_TRACE;
+                } else if (fromLeft && toRight || fromRight && toLeft) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.HORIZONTAL_TRACE;
+                } else if (fromBelow && toRight || fromRight && toBelow) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
+                } else if (fromBelow && toLeft || fromLeft && toBelow) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.Corner.BELOW_LEFT;
+                } else if (fromAbove && toLeft || fromLeft && toAbove) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
+                } else if (fromAbove && toRight || fromRight && toAbove) {
+                    if(changeGrid)
+                        this.grid[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
+                } else {
+                    return false;
                 }
-                
+
                 p = p.parent;
                 child = child.parent;
             }
-        
         }
+        return true;
     }
 
-    Position findPath(Position position, boolean visited [][], int visitedLength){
-        if(visitedLength == (visited.length * visited[0].length)){
-            return position;
-        }
+    Position findPath(Position position, boolean visited[][], int obstructions) {
 
-        if(visited[position.i][position.j]){
-            return null;
-        }
+        LinkedList<Position> stack = new LinkedList<>();
 
-        visited[position.i][position.j] = true;
+        stack.push(position);
 
-        if(isDamaged(position.i, position.j)){
-            TraceStatus above = above(position.i, position.j);
-            TraceStatus below = below(position.i, position.j);
-            TraceStatus left  = left(position.i, position.j);
-            TraceStatus right = right(position.i, position.j);
+        Position first = position;
+
+        while (!stack.isEmpty()) {
+
+            position = stack.pop();
+
+            if(position.length == -1){
+                visited[position.i][position.j] = false;
+                continue;
+            }
+           
+
+            if (obstructions + position.length == (visited.length * visited[0].length)) {
+                if(position.i == first.i && position.j == first.j){
+                    return position;
+                }
+                else{
+                    visited[position.i][position.j] = false;
+                    continue;
+                }
+            }
+
+            if (visited[position.i][position.j]) {
+                continue;
+            }
+
+            stack.push(new Position(position.i, position.j, null, -1));
             
-            if(above.available){
-                Position result = findPath(new Position(position.i - 1, position.j, position), visited, visitedLength + 1);
-                if(result != null){
-                    return result;
-                }
-            }
-            if(below.available){
-                Position result = findPath(new Position(position.i + 1, position.j, position), visited, visitedLength + 1);
-                if(result != null){
-                    return result;
-                }
-            }
-            if(left.available){
-                Position result = findPath(new Position(position.i, position.j - 1, position), visited, visitedLength + 1);
-                if(result != null){
-                    return result;
-                }
-            }
-            if(right.available){
-                Position result = findPath(new Position(position.i, position.j + 1, position), visited, visitedLength + 1);
-                if(result != null){
-                    return result;
-                }
-            }
-        }else if(!isObstruction(position.i, position.j)){
-            boolean fromBelow, fromAbove, fromLeft, fromRight;
-            fromBelow = fromAbove = fromLeft = fromRight = false;
-            Position p = position;
+            visited[position.i][position.j] = true;
 
-                if(p.parent.i == p.i + 1){
+            if (isDamaged(position.i, position.j)) {
+                TraceStatus above = above(position.i, position.j);
+                TraceStatus below = below(position.i, position.j);
+                TraceStatus left = left(position.i, position.j);
+                TraceStatus right = right(position.i, position.j);
+
+                
+                if (above.available) {
+                    stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                }
+                if (below.available) {
+                    stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                }
+                if (left.available) {
+                    stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                }
+                if (right.available) {
+                    stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                }
+
+
+            } else if (!isObstruction(position.i, position.j)) {
+                boolean fromBelow, fromAbove, fromLeft, fromRight;
+                fromBelow = fromAbove = fromLeft = fromRight = false;
+                Position p = position;
+
+                if (p.parent.i == p.i + 1) {
                     fromBelow = true;
                 }
-                if(p.parent.i == p.i - 1){
+                if (p.parent.i == p.i - 1) {
                     fromAbove = true;
                 }
-                if(p.parent.j == p.j + 1){
+                if (p.parent.j == p.j + 1) {
                     fromRight = true;
                 }
-                if(p.parent.j == p.j - 1){
+                if (p.parent.j == p.j - 1) {
                     fromLeft = true;
                 }
 
-                if(fromBelow){
-                    if(this.grid[position.i][position.j] == Trace.VERTICAL_TRACE){
-                        Position result = findPath(new Position(position.i - 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT){
-                        Position result = findPath(new Position(position.i, position.j - 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT){
-                        Position result = findPath(new Position(position.i, position.j + 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
+                if (fromBelow) {
+                    if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
+                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT) {
+                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT) {
+                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));                        
                     }
-                }else if(fromLeft){
-                    if(this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE){
-                        Position result = findPath(new Position(position.i, position.j + 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT){
-                        Position result = findPath(new Position(position.i + 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT){
-                        Position result = findPath(new Position(position.i - 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
+                } else if (fromLeft) {
+                    if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
+                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT) {
+                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));                                
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT) {
+                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
                     }
-                }else if(fromRight){
-                    if(this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE){
-                        Position result = findPath(new Position(position.i, position.j - 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT){
-                        Position result = findPath(new Position(position.i + 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT){
-                        Position result = findPath(new Position(position.i - 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
+                } else if (fromRight) {
+                    if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
+                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT) {
+                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
+                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
                     }
-                }else if(fromAbove){
-                     if(this.grid[position.i][position.j] == Trace.VERTICAL_TRACE){
-                        Position result = findPath(new Position(position.i + 1, position.j, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT){
-                        Position result = findPath(new Position(position.i, position.j - 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
-                    }else if(this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT){
-                        Position result = findPath(new Position(position.i, position.j + 1, position), visited, visitedLength + 1);
-                        if(result != null){
-                            return result;
-                        }
+                } else if (fromAbove) {
+                    if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
+                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT) {
+                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                    } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
+                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
                     }
-                }else{
+                } else {
                     throw new IllegalStateException("Error in the mainboard!");
                 }
+            }
+
         }
-
-        visited[position.i][position.j] = false; 
-
-        return null;
+        
+        throw new IllegalStateException("Deu ruim!");
     }
 
     void review(int i, int j) {
-        deduce(i-1, j);
-        deduce(i+1, j);
-        deduce(i, j-1);
-        deduce(i, j+1);
+        deduce(i - 1, j);
+        deduce(i + 1, j);
+        deduce(i, j - 1);
+        deduce(i, j + 1);
     }
 
-    record TraceStatus(boolean available, boolean isDamaged, boolean validTrace){}
+    record TraceStatus(boolean available, boolean isDamaged, boolean validTrace) {
+    }
 
-    TraceStatus above(int i, int j){
-        if(i == 0){
+    TraceStatus above(int i, int j) {
+        if (i == 0) {
             return new TraceStatus(false, false, false);
         }
 
-        boolean validTrace = this.grid[i-1][j] == Trace.VERTICAL_TRACE
-            || this.grid[i-1][j] == Trace.Corner.BELOW_LEFT
-            || this.grid[i-1][j] == Trace.Corner.BELOW_RIGHT;
-        
-        boolean isDamaged = isDamaged(i-1, j);
+        boolean validTrace = this.grid[i - 1][j] == Trace.VERTICAL_TRACE
+                || this.grid[i - 1][j] == Trace.Corner.BELOW_LEFT
+                || this.grid[i - 1][j] == Trace.Corner.BELOW_RIGHT;
+
+        boolean isDamaged = isDamaged(i - 1, j);
 
         boolean available = validTrace || isDamaged;
 
         return new TraceStatus(available, isDamaged, validTrace);
     }
 
-    TraceStatus below(int i, int j){
-        if(i == this.lastI){
+    TraceStatus below(int i, int j) {
+        if (i == this.lastI) {
             return new TraceStatus(false, false, false);
         }
 
-        final int below = i+1; 
+        final int below = i + 1;
 
         boolean validTrace = this.grid[below][j] == Trace.VERTICAL_TRACE
-            || this.grid[below][j] == Trace.Corner.ABOVE_LEFT
-            || this.grid[below][j] == Trace.Corner.ABOVE_RIGHT;
+                || this.grid[below][j] == Trace.Corner.ABOVE_LEFT
+                || this.grid[below][j] == Trace.Corner.ABOVE_RIGHT;
 
         boolean isDamaged = isDamaged(below, j);
 
@@ -380,16 +376,16 @@ public class Mainboard {
         return new TraceStatus(available, isDamaged, validTrace);
     }
 
-    TraceStatus left(int i, int j){
-        if(j == 0){
+    TraceStatus left(int i, int j) {
+        if (j == 0) {
             return new TraceStatus(false, false, false);
         }
 
         final int left = j - 1;
 
         boolean validTrace = this.grid[i][left] == Trace.HORIZONTAL_TRACE
-            || this.grid[i][left] == Trace.Corner.ABOVE_RIGHT
-            || this.grid[i][left] == Trace.Corner.BELOW_RIGHT;
+                || this.grid[i][left] == Trace.Corner.ABOVE_RIGHT
+                || this.grid[i][left] == Trace.Corner.BELOW_RIGHT;
 
         boolean isDamaged = isDamaged(i, left);
 
@@ -398,51 +394,51 @@ public class Mainboard {
         return new TraceStatus(available, isDamaged, validTrace);
     }
 
-    TraceStatus right(int i, int j){
-        if(j == this.lastJ){
+    TraceStatus right(int i, int j) {
+        if (j == this.lastJ) {
             return new TraceStatus(false, false, false);
         }
 
         final int right = j + 1;
 
         boolean validTrace = this.grid[i][right] == Trace.HORIZONTAL_TRACE
-            || this.grid[i][right] == Trace.Corner.ABOVE_LEFT
-            || this.grid[i][right] == Trace.Corner.BELOW_LEFT;
+                || this.grid[i][right] == Trace.Corner.ABOVE_LEFT
+                || this.grid[i][right] == Trace.Corner.BELOW_LEFT;
 
         boolean isDamaged = isDamaged(i, right);
 
         boolean available = validTrace || isDamaged;
 
         return new TraceStatus(available, isDamaged, validTrace);
-     
+
     }
 
-    boolean isDamaged(int i, int j){
+    boolean isDamaged(int i, int j) {
         return this.grid[i][j] == Trace.DAMAGE;
     }
 
-    boolean isObstruction(int i, int j){
+    boolean isObstruction(int i, int j) {
         return this.grid[i][j] == Trace.OBSTRUCTION;
     }
 
-    int[][] calculateFactor(){
+    int[][] calculateFactor() {
 
         int[][] result = new int[this.grid.length][this.grid[0].length];
 
-        final int factorLeft = 1000;        
-        for(int i = 0; i < grid.length; i++){
+        final int factorLeft = 1000;
+        for (int i = 0; i < grid.length; i++) {
             int acc = 0;
-            for(int j = 0; j < grid[0].length; j++){
+            for (int j = 0; j < grid[0].length; j++) {
                 result[i][j] += 1;
                 result[i][j] += acc;
                 acc += factorLeft;
             }
         }
 
-        final int factorAbove = 1;        
-        for(int j = 0; j < grid[0].length; j++){
+        final int factorAbove = 1;
+        for (int j = 0; j < grid[0].length; j++) {
             int acc = 0;
-            for(int i = 0; i < grid.length; i++){
+            for (int i = 0; i < grid.length; i++) {
                 result[i][j] += acc;
                 acc += factorAbove;
             }
