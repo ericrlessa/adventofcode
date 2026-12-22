@@ -47,10 +47,10 @@ public class AppTest {
         assertEquals(2663193l, App.calculateTimeToPrintFull("/day9/test2.txt"));
     }
 
-    // @Test
-    // public void testDay9_2_test3(){
-    //     System.out.println(App.calculateTimeToPrintFull("/day9/input.txt"));
-    //     // assertEquals(2663193l, App.calculateTimeToPrintFull("/day9/input.txt"));
-    // }
+    @Test
+    public void testDay9_2_test3(){
+        // System.out.println(App.calculateTimeToPrintFull("/day9/input.txt"));
+        // assertEquals(2663193l, App.calculateTimeToPrintFull("/day9/input.txt"));
+    }
 
 }

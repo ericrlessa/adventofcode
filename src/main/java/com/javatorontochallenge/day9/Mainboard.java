@@ -1,6 +1,5 @@
 package com.javatorontochallenge.day9;
 
-import java.util.Arrays;
 import java.util.LinkedList;
 
 public class Mainboard {
@@ -35,10 +34,7 @@ public class Mainboard {
 
     public long calculateTimeToPrintFull() {
         deduceShapeTraces();
-        System.out.println(Arrays.deepToString(this.grid));
         deduceOthers();
-        System.out.println(Arrays.deepToString(this.grid));
-
         return calculateFactorTime();
     }
 
@@ -153,7 +149,6 @@ public class Mainboard {
                 first = p;
                 p = p.parent;
             } else {
-                System.out.println("(" + p.i + "," + p.j + ")");
                 boolean fromBelow, fromAbove, fromLeft, fromRight;
                 fromBelow = fromAbove = fromLeft = fromRight = false;
                 if (child.i == p.i + 1) {
