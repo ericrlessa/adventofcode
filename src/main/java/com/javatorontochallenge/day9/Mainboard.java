@@ -363,7 +363,7 @@ public class Mainboard {
     }
 
     int cost(int i, int j, boolean visited[][]){
-        if(i < 0 || i > this.lastJ
+        if(i < 0 || i > this.lastI
             || j < 0 || j > this.lastJ
         ){
             return 0;
