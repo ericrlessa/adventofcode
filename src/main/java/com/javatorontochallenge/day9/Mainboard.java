@@ -213,7 +213,11 @@ public class Mainboard {
 
         stack.push(position);
 
-        Position first = position;
+        Position firstNode = position;
+        Position firstNodeEnd = null;
+
+        final int gridSize = visited.length * visited[0].length;
+        final int finalLength = gridSize - obstructions;
 
         while (!stack.isEmpty()) {
 
@@ -225,8 +229,8 @@ public class Mainboard {
             }
            
 
-            if (obstructions + position.length == (visited.length * visited[0].length)) {
-                if(position.i == first.i && position.j == first.j){
+            if (position.length == finalLength) {
+                if(position.i == firstNode.i && position.j == firstNode.j){
                     return position;
                 }
                 else{
@@ -242,6 +246,13 @@ public class Mainboard {
             stack.push(new Position(position.i, position.j, null, -1));
             
             visited[position.i][position.j] = true;
+
+            if(firstNodeEnd != null 
+                && visited[firstNodeEnd.i][firstNodeEnd.j]
+                && position.length < finalLength - 1){
+                visited[position.i][position.j] = false;
+                continue;
+            }
 
             if (isDamaged(position.i, position.j)) {
                 TraceStatus above = above(position.i, position.j);
@@ -289,6 +300,13 @@ public class Mainboard {
                         break;                        
                         case Trace.Corner.ABOVE_RIGHT: fromRight = true;
                         break;
+                    }
+                    if(fromBelow){
+                        firstNodeEnd = new Position(position.i + 1, position.j, null, 0);
+                    } else if (fromLeft) {
+                        firstNodeEnd = new Position(position.i, position.j - 1, null, 0);
+                    } else if (fromRight) {
+                        firstNodeEnd = new Position(position.i, position.j + 1, null, 0);                            
                     }
                 }else{
                     if (p.parent.i == p.i + 1) {
