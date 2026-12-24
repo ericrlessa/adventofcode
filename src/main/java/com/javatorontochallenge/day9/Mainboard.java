@@ -5,6 +5,8 @@ import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
+import com.javatorontochallenge.day9.Mainboard.TraceStatus;
+
 public class Mainboard {
 
     private char[][] grid;
@@ -311,23 +313,22 @@ public class Mainboard {
                     Position p = new Position(position.i + 1, position.j, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(below.validTrace){
-                        if(onlyOption != null){
-                             visited[position.i][position.j] = false;
-                             continue;
-                        }
-                        if(!fromBelow)
+                        if(!fromBelow){
+                            if(onlyOption != null){
+                                throw new IllegalStateException();
+                            }
                             onlyOption = p;
+                        }
                     }
                 }
                 if (left.available) {
                     Position p = new Position(position.i, position.j - 1, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(left.validTrace){
-                        if(onlyOption != null){
-                             visited[position.i][position.j] = false;
-                             continue;
-                        }
                         if(!fromLeft){
+                            if(onlyOption != null){
+                                throw new IllegalStateException();
+                            }
                             onlyOption = p;
                         }
                     }
@@ -336,11 +337,10 @@ public class Mainboard {
                     Position p = new Position(position.i, position.j + 1, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(right.validTrace){
-                        if(onlyOption != null){
-                             visited[position.i][position.j] = false;
-                             continue;
-                        }
                         if(!fromRight){
+                            if(onlyOption != null){
+                                throw new IllegalStateException();
+                            }
                             onlyOption = p;
                         }
                     }
@@ -364,6 +364,8 @@ public class Mainboard {
                         stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
                     } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT) {
                         stack.push(new Position(position.i, position.j + 1, position, position.length + 1));                        
+                    }else{
+                        throw new IllegalStateException();
                     }
                 } else if (fromLeft) {
                     if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
@@ -372,6 +374,8 @@ public class Mainboard {
                         stack.push(new Position(position.i + 1, position.j, position, position.length + 1));                                
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT) {
                         stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                    }else{
+                        throw new IllegalStateException();
                     }
                 } else if (fromRight) {
                     if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
@@ -380,6 +384,8 @@ public class Mainboard {
                         stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
                         stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                    }else{
+                        throw new IllegalStateException();
                     }
                 } else if (fromAbove) {
                     if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
@@ -388,12 +394,13 @@ public class Mainboard {
                         stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
                         stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                    }else{
+                        throw new IllegalStateException();
                     }
                 } else {
                     throw new IllegalStateException("Error in the mainboard!");
                 }
             }
-
         }
         
         throw new IllegalStateException("Deu ruim!");
