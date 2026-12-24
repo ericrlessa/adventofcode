@@ -254,42 +254,10 @@ public class Mainboard {
                 continue;
             }
 
-            if (isDamaged(position.i, position.j)) {
-                TraceStatus above = above(position.i, position.j);
-                TraceStatus below = below(position.i, position.j);
-                TraceStatus left = left(position.i, position.j);
-                TraceStatus right = right(position.i, position.j);
-
-                List<PositionCost> bestNodesOrder = new ArrayList<>();
-
-                if (above.available) {
-                    Position p = new Position(position.i - 1, position.j, position, position.length + 1);
-                    bestNodesOrder.add(totalCost(p, visited));
-                }
-                if (below.available) {
-                    Position p = new Position(position.i + 1, position.j, position, position.length + 1);
-                    bestNodesOrder.add(totalCost(p, visited));
-                }
-                if (left.available) {
-                    Position p = new Position(position.i, position.j - 1, position, position.length + 1);
-                    bestNodesOrder.add(totalCost(p, visited));
-                }
-                if (right.available) {
-                    Position p = new Position(position.i, position.j + 1, position, position.length + 1);
-                    bestNodesOrder.add(totalCost(p, visited));
-                }
-
-                //worse cost go first to the stack so it process later.
-                bestNodesOrder.sort(Comparator.comparing(PositionCost::cost).reversed());
-
-                bestNodesOrder.forEach(i -> stack.push(i.p));
-
-            } else if (!isObstruction(position.i, position.j)) {
-                boolean fromBelow, fromAbove, fromLeft, fromRight;
+             boolean fromBelow, fromAbove, fromLeft, fromRight;
                 fromBelow = fromAbove = fromLeft = fromRight = false;
-                Position p = position;
 
-                if(p.parent == null){
+                if(position.parent == null){
                     switch (this.grid[position.i][position.j]){
                         case Trace.VERTICAL_TRACE: ;
                         case Trace.Corner.BELOW_LEFT: ;
@@ -309,19 +277,85 @@ public class Mainboard {
                         firstNodeEnd = new Position(position.i, position.j + 1, null, 0);                            
                     }
                 }else{
-                    if (p.parent.i == p.i + 1) {
+                    if (position.parent.i == position.i + 1) {
                         fromBelow = true;
                     }
-                    if (p.parent.i == p.i - 1) {
+                    if (position.parent.i == position.i - 1) {
                         fromAbove = true;
                     }
-                    if (p.parent.j == p.j + 1) {
+                    if (position.parent.j == position.j + 1) {
                         fromRight = true;
                     }
-                    if (p.parent.j == p.j - 1) {
+                    if (position.parent.j == position.j - 1) {
                         fromLeft = true;
                     }
                 }
+
+            if (isDamaged(position.i, position.j)) {
+                TraceStatus above = above(position.i, position.j);
+                TraceStatus below = below(position.i, position.j);
+                TraceStatus left = left(position.i, position.j);
+                TraceStatus right = right(position.i, position.j);
+
+                List<PositionCost> bestNodesOrder = new ArrayList<>();
+                Position onlyOption = null;
+
+                if (above.available) {
+                    Position p = new Position(position.i - 1, position.j, position, position.length + 1);
+                    bestNodesOrder.add(totalCost(p, visited));
+                    if(above.validTrace && !fromAbove){
+                        onlyOption = p;
+                    }
+                }
+                if (below.available) {
+                    Position p = new Position(position.i + 1, position.j, position, position.length + 1);
+                    bestNodesOrder.add(totalCost(p, visited));
+                    if(below.validTrace){
+                        if(onlyOption != null){
+                             visited[position.i][position.j] = false;
+                             continue;
+                        }
+                        if(!fromBelow)
+                            onlyOption = p;
+                    }
+                }
+                if (left.available) {
+                    Position p = new Position(position.i, position.j - 1, position, position.length + 1);
+                    bestNodesOrder.add(totalCost(p, visited));
+                    if(left.validTrace){
+                        if(onlyOption != null){
+                             visited[position.i][position.j] = false;
+                             continue;
+                        }
+                        if(!fromLeft){
+                            onlyOption = p;
+                        }
+                    }
+                }
+                if (right.available) {
+                    Position p = new Position(position.i, position.j + 1, position, position.length + 1);
+                    bestNodesOrder.add(totalCost(p, visited));
+                    if(right.validTrace){
+                        if(onlyOption != null){
+                             visited[position.i][position.j] = false;
+                             continue;
+                        }
+                        if(!fromRight){
+                            onlyOption = p;
+                        }
+                    }
+                }
+
+                if(onlyOption != null){
+                    stack.push(onlyOption);
+                }else{
+                    //worse cost go first to the stack so it process later.
+                    bestNodesOrder.sort(Comparator.comparing(PositionCost::cost).reversed());
+                    bestNodesOrder.forEach(i -> stack.push(i.p));
+                }
+
+            } else if (!isObstruction(position.i, position.j)) {
+               
 
                 if (fromBelow) {
                     if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
@@ -368,7 +402,7 @@ public class Mainboard {
     record PositionCost(Position p, int cost){}
 
     PositionCost totalCost(Position p, boolean visited[][]){
-        if(!isDamaged(p.i, p.j)){
+        if(!isDamaged(p.i, p.j) && !visited[p.i][p.j]){
             return new PositionCost(p, 0);
         }else{
             int cost = 0;
