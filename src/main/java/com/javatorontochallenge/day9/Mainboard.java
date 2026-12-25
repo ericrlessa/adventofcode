@@ -216,7 +216,6 @@ public class Mainboard {
         stack.push(position);
 
         Position firstNode = position;
-        Position firstNodeEnd = null;
 
         int[][] visitedNodesReachable = new int[this.grid.length][this.grid[0].length];
         int nextTokenVisited = 1;
@@ -262,13 +261,6 @@ public class Mainboard {
                 }
             }
 
-            if (firstNodeEnd != null
-                    && visited[firstNodeEnd.i][firstNodeEnd.j]
-                    && position.length < finalLength - 1) {
-                visited[position.i][position.j] = false;
-                continue;
-            }
-
             boolean fromBelow, fromAbove, fromLeft, fromRight;
             fromBelow = fromAbove = fromLeft = fromRight = false;
 
@@ -289,13 +281,6 @@ public class Mainboard {
                     case Trace.Corner.ABOVE_RIGHT:
                         fromRight = true;
                         break;
-                }
-                if (fromBelow) {
-                    firstNodeEnd = new Position(position.i + 1, position.j, null, 0);
-                } else if (fromLeft) {
-                    firstNodeEnd = new Position(position.i, position.j - 1, null, 0);
-                } else if (fromRight) {
-                    firstNodeEnd = new Position(position.i, position.j + 1, null, 0);
                 }
             } else {
                 if (position.parent.i == position.i + 1) {
