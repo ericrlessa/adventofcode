@@ -218,7 +218,6 @@ public class Mainboard {
         Position firstNode = position;
         Position firstNodeEnd = null;
 
-        // int[][] countNeighbours = countNeighbours();
         int[][] visitedNodesReachable = new int[this.grid.length][this.grid[0].length];
         int nextTokenVisited = 1;
 
@@ -233,7 +232,6 @@ public class Mainboard {
 
             if (position.length == -1) {
                 visited[position.i][position.j] = false;
-                // incrementNeighbours(position, countNeighbours);
                 continue;
             }
 
@@ -242,7 +240,6 @@ public class Mainboard {
                     return position;
                 } else {
                     visited[position.i][position.j] = false;
-                    // incrementNeighbours(position, countNeighbours);
                     continue;
                 }
             }
@@ -547,35 +544,6 @@ public class Mainboard {
         }
 
         return qtNodesCount == qtNodesUnvisited;
-    }
-
-    public int[][] countNeighbours() {
-        int[][] result = new int[this.grid.length][this.grid[0].length];
-        for (int i = 0; i < this.grid.length; i++) {
-            for (int j = 0; j < this.grid[0].length; j++) {
-                TraceStatus above = above(i, j);
-                TraceStatus below = below(i, j);
-                TraceStatus left = left(i, j);
-                TraceStatus right = right(i, j);
-
-                int count = 0;
-                if (above.available) {
-                    count++;
-                }
-                if (below.available) {
-                    count++;
-                }
-                if (left.available) {
-                    count++;
-                }
-                if (right.available) {
-                    count++;
-                }
-                result[i][j] = count;
-            }
-        }
-
-        return result;
     }
 
     record PositionCost(Position p, int cost) {
