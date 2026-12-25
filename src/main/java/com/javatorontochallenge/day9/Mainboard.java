@@ -1,9 +1,10 @@
 package com.javatorontochallenge.day9;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Comparator;
-import java.util.LinkedList;
+import java.util.Deque;
 import java.util.List;
 
 
@@ -283,7 +284,7 @@ public class Mainboard {
 
     Position findPath(Position position, boolean visited[][], int obstructions) {
 
-        LinkedList<Position> stack = new LinkedList<>();
+        Deque<Position> stack = new ArrayDeque<>();
 
         stack.push(position);
 
