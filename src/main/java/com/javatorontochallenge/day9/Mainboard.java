@@ -145,96 +145,6 @@ public class Mainboard {
         }
     }
 
-    private boolean isRepeated(Position p) {
-
-        Set<String> s = new HashSet<>();
-
-        boolean result = false;
-        while(p != null){
-            String v = "(" + p.i + "," + p.j + ")";
-            if(!s.add(v)){
-                result = true;
-                System.out.println(v);
-            }
-            p = p.parent;
-        }
-
-        return result;
-
-    }
-
-    private void printPath(Position p) {
-
-        char[][] g = new char[this.grid.length][this.grid[0].length];
-
-        for (int i = 0; i < this.grid.length; i++) {
-            for (int j = 0; j < this.grid[0].length; j++) {
-                g[i][j] = this.grid[i][j];
-            }
-        }
-
-        Position child = null;
-        Position first = null;
-        while (p != null) {
-            if (child == null) {
-                child = p;
-                first = p;
-                p = p.parent;
-            } else {
-                boolean fromBelow, fromAbove, fromLeft, fromRight;
-                fromBelow = fromAbove = fromLeft = fromRight = false;
-                if (child.i == p.i + 1) {
-                    fromBelow = true;
-                }
-                if (child.i == p.i - 1) {
-                    fromAbove = true;
-                }
-                if (child.j == p.j + 1) {
-                    fromRight = true;
-                }
-                if (child.j == p.j - 1) {
-                    fromLeft = true;
-                }
-
-                boolean toBelow, toAbove, toLeft, toRight;
-                toBelow = toAbove = toLeft = toRight = false;
-
-                Position parent = p.parent != null ? p.parent : first.parent;// comeback to the first closing loop
-                if (parent.i == p.i + 1) {
-                    toBelow = true;
-                }
-                if (parent.i == p.i - 1) {
-                    toAbove = true;
-                }
-                if (parent.j == p.j + 1) {
-                    toRight = true;
-                }
-                if (parent.j == p.j - 1) {
-                    toLeft = true;
-                }
-
-                if (fromBelow && toAbove || fromAbove && toBelow) {
-                    g[p.i][p.j] = Trace.VERTICAL_TRACE;
-                } else if (fromLeft && toRight || fromRight && toLeft) {
-                    g[p.i][p.j] = Trace.HORIZONTAL_TRACE;
-                } else if (fromBelow && toRight || fromRight && toBelow) {
-                    g[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
-                } else if (fromBelow && toLeft || fromLeft && toBelow) {
-                    g[p.i][p.j] = Trace.Corner.BELOW_LEFT;
-                } else if (fromAbove && toLeft || fromLeft && toAbove) {
-                    g[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
-                } else if (fromAbove && toRight || fromRight && toAbove) {
-                    g[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
-                }
-
-                p = p.parent;
-                child = child.parent;
-            }
-        }
-
-        System.out.println(Arrays.deepToString(g));
-    }
-
     private boolean validatePath(Position p) {
         Position child = null;
         Position first = null;
@@ -341,41 +251,24 @@ public class Mainboard {
                 continue;
             }
 
-           
-            // if (isRepeated(position)) {
-            //     System.out.println("CRAZY!");
-            // }
-
-            // if (!validNeighbours(position, countNeighbours, visited)) {
-            //     continue;
-            //     // visited[position.i][position.j] = false;
-            //     // incrementNeighbours(position, countNeighbours);
-            // }
-
-
             stack.push(new Position(position.i, position.j, null, -1));
 
             visited[position.i][position.j] = true;
-            // decrementNeighbours(position, countNeighbours);
 
-            if(!unvisitedNodesAreReachable || position.length % 1000 == 1){
+            if (!unvisitedNodesAreReachable || position.length % 1000 == 1) {
                 final int qtNodesUnvisited = finalLength - position.length;
                 unvisitedNodesAreReachable = verifyUnvisitedNodesAreReachable(position, visited, qtNodesUnvisited,
                         visitedNodesReachable, nextTokenVisited++);
                 if (!unvisitedNodesAreReachable) {
-                    // printPath(position);
                     visited[position.i][position.j] = false;
                     continue;
                 }
             }
 
-
             if (firstNodeEnd != null
                     && visited[firstNodeEnd.i][firstNodeEnd.j]
                     && position.length < finalLength - 1) {
                 visited[position.i][position.j] = false;
-                // incrementNeighbours(position, countNeighbours);
-                // printPath(position);
                 continue;
             }
 
@@ -471,7 +364,6 @@ public class Mainboard {
 
                 if (onlyOption == null && bestNodesOrder.isEmpty()) {
                     visited[position.i][position.j] = false;
-                    // incrementNeighbours(position, countNeighbours);
                     continue;
                 }
 
@@ -550,8 +442,9 @@ public class Mainboard {
 
             position = stack.pop();
 
-            if(qtNodesCount > 0){
-                if (visited[position.i][position.j] || visitedNodesReachable[position.i][position.j] == nextTokenVisited) {
+            if (qtNodesCount > 0) {
+                if (visited[position.i][position.j]
+                        || visitedNodesReachable[position.i][position.j] == nextTokenVisited) {
                     continue;
                 }
             }
@@ -649,83 +542,11 @@ public class Mainboard {
             }
         }
 
-        if(qtNodesCount > qtNodesUnvisited){
+        if (qtNodesCount > qtNodesUnvisited) {
             throw new IllegalStateException();
         }
 
         return qtNodesCount == qtNodesUnvisited;
-    }
-
-    boolean validNeighbours(Position p, int[][] countNeighbours, boolean[][] visited) {
-        boolean moreThanOneNeighbourInvalid = false;
-        if (p.i - 1 >= 0 && !visited[p.i - 1][p.j]) {
-            if (countNeighbours[p.i - 1][p.j] == 0) {
-                return false;
-            } else if (countNeighbours[p.i - 1][p.j] == 1) {
-                moreThanOneNeighbourInvalid = true;
-            }
-        }
-        if (p.i + 1 <= this.lastI && !visited[p.i + 1][p.j]) {
-            if (countNeighbours[p.i + 1][p.j] == 0) {
-                return false;
-            } else if (countNeighbours[p.i + 1][p.j] == 1) {
-                if (moreThanOneNeighbourInvalid) {
-                    return false;
-                }
-                moreThanOneNeighbourInvalid = true;
-            }
-        }
-        if (p.j - 1 >= 0 && !visited[p.i][p.j - 1]) {
-            if (countNeighbours[p.i][p.j - 1] == 0) {
-                return false;
-            } else if (countNeighbours[p.i][p.j - 1] == 1) {
-                if (moreThanOneNeighbourInvalid) {
-                    return false;
-                }
-                moreThanOneNeighbourInvalid = true;
-            }
-        }
-        if (p.j + 1 <= this.lastJ && !visited[p.i][p.j + 1]) {
-            if (countNeighbours[p.i][p.j + 1] == 0) {
-                return false;
-            } else if (countNeighbours[p.i][p.j + 1] == 1) {
-                if (moreThanOneNeighbourInvalid) {
-                    return false;
-                }
-            }
-        }
-
-        return true;
-    }
-
-    public void decrementNeighbours(Position p, int[][] countNeighbours) {
-        if (p.i - 1 >= 0) {
-            countNeighbours[p.i - 1][p.j]--;
-        }
-        if (p.i + 1 <= this.lastI) {
-            countNeighbours[p.i + 1][p.j]--;
-        }
-        if (p.j - 1 >= 0) {
-            countNeighbours[p.i][p.j - 1]--;
-        }
-        if (p.j + 1 <= this.lastJ) {
-            countNeighbours[p.i][p.j + 1]--;
-        }
-    }
-
-    public void incrementNeighbours(Position p, int[][] countNeighbours) {
-        if (p.i - 1 >= 0) {
-            countNeighbours[p.i - 1][p.j]++;
-        }
-        if (p.i + 1 <= this.lastI) {
-            countNeighbours[p.i + 1][p.j]++;
-        }
-        if (p.j - 1 >= 0) {
-            countNeighbours[p.i][p.j - 1]++;
-        }
-        if (p.j + 1 <= this.lastJ) {
-            countNeighbours[p.i][p.j + 1]++;
-        }
     }
 
     public int[][] countNeighbours() {
@@ -898,6 +719,96 @@ public class Mainboard {
         }
 
         return result;
+    }
+
+    private boolean isRepeated(Position p) {
+
+        Set<String> s = new HashSet<>();
+
+        boolean result = false;
+        while (p != null) {
+            String v = "(" + p.i + "," + p.j + ")";
+            if (!s.add(v)) {
+                result = true;
+                System.out.println(v);
+            }
+            p = p.parent;
+        }
+
+        return result;
+
+    }
+
+    private void printPath(Position p) {
+
+        char[][] g = new char[this.grid.length][this.grid[0].length];
+
+        for (int i = 0; i < this.grid.length; i++) {
+            for (int j = 0; j < this.grid[0].length; j++) {
+                g[i][j] = this.grid[i][j];
+            }
+        }
+
+        Position child = null;
+        Position first = null;
+        while (p != null) {
+            if (child == null) {
+                child = p;
+                first = p;
+                p = p.parent;
+            } else {
+                boolean fromBelow, fromAbove, fromLeft, fromRight;
+                fromBelow = fromAbove = fromLeft = fromRight = false;
+                if (child.i == p.i + 1) {
+                    fromBelow = true;
+                }
+                if (child.i == p.i - 1) {
+                    fromAbove = true;
+                }
+                if (child.j == p.j + 1) {
+                    fromRight = true;
+                }
+                if (child.j == p.j - 1) {
+                    fromLeft = true;
+                }
+
+                boolean toBelow, toAbove, toLeft, toRight;
+                toBelow = toAbove = toLeft = toRight = false;
+
+                Position parent = p.parent != null ? p.parent : first.parent;// comeback to the first closing loop
+                if (parent.i == p.i + 1) {
+                    toBelow = true;
+                }
+                if (parent.i == p.i - 1) {
+                    toAbove = true;
+                }
+                if (parent.j == p.j + 1) {
+                    toRight = true;
+                }
+                if (parent.j == p.j - 1) {
+                    toLeft = true;
+                }
+
+                if (fromBelow && toAbove || fromAbove && toBelow) {
+                    g[p.i][p.j] = Trace.VERTICAL_TRACE;
+                } else if (fromLeft && toRight || fromRight && toLeft) {
+                    g[p.i][p.j] = Trace.HORIZONTAL_TRACE;
+                } else if (fromBelow && toRight || fromRight && toBelow) {
+                    g[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
+                } else if (fromBelow && toLeft || fromLeft && toBelow) {
+                    g[p.i][p.j] = Trace.Corner.BELOW_LEFT;
+                } else if (fromAbove && toLeft || fromLeft && toAbove) {
+                    g[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
+                } else if (fromAbove && toRight || fromRight && toAbove) {
+                    g[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
+                }
+
+                p = p.parent;
+                child = child.parent;
+            }
+        }
+
+        System.out.println(Arrays.deepToString(g));
     }
 
 }
