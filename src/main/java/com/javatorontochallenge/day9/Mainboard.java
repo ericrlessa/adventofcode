@@ -1,11 +1,11 @@
 package com.javatorontochallenge.day9;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Comparator;
 import java.util.LinkedList;
 import java.util.List;
 
-import com.javatorontochallenge.day9.Mainboard.TraceStatus;
 
 public class Mainboard {
 
@@ -145,6 +145,78 @@ public class Mainboard {
         }
     }
 
+    private void printPath(Position p) {
+
+        char [][] g = new char[this.grid.length][this.grid[0].length];
+
+        for(int i = 0; i < this.grid.length; i++){
+            for(int j = 0; j < this.grid[0].length; j++){
+                g[i][j] = this.grid[i][j];
+            }
+        }
+
+        Position child = null;
+        Position first = null;
+        while (p != null) {
+            if (child == null) {
+                child = p;
+                first = p;
+                p = p.parent;
+            } else {
+                boolean fromBelow, fromAbove, fromLeft, fromRight;
+                fromBelow = fromAbove = fromLeft = fromRight = false;
+                if (child.i == p.i + 1) {
+                    fromBelow = true;
+                }
+                if (child.i == p.i - 1) {
+                    fromAbove = true;
+                }
+                if (child.j == p.j + 1) {
+                    fromRight = true;
+                }
+                if (child.j == p.j - 1) {
+                    fromLeft = true;
+                }
+
+                boolean toBelow, toAbove, toLeft, toRight;
+                toBelow = toAbove = toLeft = toRight = false;
+
+                Position parent = p.parent != null ? p.parent : first.parent;// comeback to the first closing loop
+                if (parent.i == p.i + 1) {
+                    toBelow = true;
+                }
+                if (parent.i == p.i - 1) {
+                    toAbove = true;
+                }
+                if (parent.j == p.j + 1) {
+                    toRight = true;
+                }
+                if (parent.j == p.j - 1) {
+                    toLeft = true;
+                }
+
+                if (fromBelow && toAbove || fromAbove && toBelow) {
+                    g[p.i][p.j] = Trace.VERTICAL_TRACE;
+                } else if (fromLeft && toRight || fromRight && toLeft) {
+                    g[p.i][p.j] = Trace.HORIZONTAL_TRACE;
+                } else if (fromBelow && toRight || fromRight && toBelow) {
+                    g[p.i][p.j] = Trace.Corner.BELOW_RIGHT;
+                } else if (fromBelow && toLeft || fromLeft && toBelow) {
+                    g[p.i][p.j] = Trace.Corner.BELOW_LEFT;
+                } else if (fromAbove && toLeft || fromLeft && toAbove) {
+                    g[p.i][p.j] = Trace.Corner.ABOVE_LEFT;
+                } else if (fromAbove && toRight || fromRight && toAbove) {
+                    g[p.i][p.j] = Trace.Corner.ABOVE_RIGHT;
+                } 
+
+                p = p.parent;
+                child = child.parent;
+            }
+        }
+        
+        System.out.println(Arrays.deepToString(g));
+    }
+
     private boolean validatePath(Position p) {
         Position child = null;
         Position first = null;
@@ -218,6 +290,8 @@ public class Mainboard {
         Position firstNode = position;
         Position firstNodeEnd = null;
 
+        
+
         final int gridSize = visited.length * visited[0].length;
         final int finalLength = gridSize - obstructions;
 
@@ -229,8 +303,7 @@ public class Mainboard {
                 visited[position.i][position.j] = false;
                 continue;
             }
-           
-
+                      
             if (position.length == finalLength) {
                 if(position.i == firstNode.i && position.j == firstNode.j){
                     return position;
@@ -302,48 +375,47 @@ public class Mainboard {
                 List<PositionCost> bestNodesOrder = new ArrayList<>();
                 Position onlyOption = null;
 
-                if (above.available) {
+                if (!fromAbove && above.available && !visited[position.i - 1][position.j]) {
                     Position p = new Position(position.i - 1, position.j, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(above.validTrace && !fromAbove){
                         onlyOption = p;
                     }
                 }
-                if (below.available) {
+                if (!fromBelow && below.available && !visited[position.i + 1][position.j]) {
                     Position p = new Position(position.i + 1, position.j, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(below.validTrace){
-                        if(!fromBelow){
-                            if(onlyOption != null){
-                                throw new IllegalStateException();
-                            }
-                            onlyOption = p;
+                        if(onlyOption != null){
+                            throw new IllegalStateException();
                         }
+                        onlyOption = p;
                     }
                 }
-                if (left.available) {
+                if (!fromLeft && left.available && !visited[position.i][position.j - 1]) {
                     Position p = new Position(position.i, position.j - 1, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(left.validTrace){
-                        if(!fromLeft){
-                            if(onlyOption != null){
-                                throw new IllegalStateException();
-                            }
-                            onlyOption = p;
+                        if(onlyOption != null){
+                            throw new IllegalStateException();
                         }
+                        onlyOption = p;
                     }
                 }
-                if (right.available) {
+                if (!fromRight && right.available && !visited[position.i][position.j + 1]) {
                     Position p = new Position(position.i, position.j + 1, position, position.length + 1);
                     bestNodesOrder.add(totalCost(p, visited));
                     if(right.validTrace){
-                        if(!fromRight){
-                            if(onlyOption != null){
-                                throw new IllegalStateException();
-                            }
-                            onlyOption = p;
+                        if(onlyOption != null){
+                            throw new IllegalStateException();
                         }
+                        onlyOption = p;
                     }
+                }
+
+                if(onlyOption == null && bestNodesOrder.isEmpty()){
+                    visited[position.i][position.j] = false;
+                    continue;
                 }
 
                 if(onlyOption != null){
@@ -355,51 +427,53 @@ public class Mainboard {
                 }
 
             } else if (!isObstruction(position.i, position.j)) {
-               
+                Position next;
 
                 if (fromBelow) {
                     if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
-                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                        next = new Position(position.i - 1, position.j, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT) {
-                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                        next = new Position(position.i, position.j - 1, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT) {
-                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));                        
+                        next = new Position(position.i, position.j + 1, position, position.length + 1);
                     }else{
                         throw new IllegalStateException();
                     }
                 } else if (fromLeft) {
                     if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
-                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                        next = new Position(position.i, position.j + 1, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_LEFT) {
-                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));                                
+                        next = new Position(position.i + 1, position.j, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT) {
-                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                        next = new Position(position.i - 1, position.j, position, position.length + 1);
                     }else{
                         throw new IllegalStateException();
                     }
                 } else if (fromRight) {
                     if (this.grid[position.i][position.j] == Trace.HORIZONTAL_TRACE) {
-                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                        next = new Position(position.i, position.j - 1, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.BELOW_RIGHT) {
-                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                        next = new Position(position.i + 1, position.j, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
-                        stack.push(new Position(position.i - 1, position.j, position, position.length + 1));
+                        next = new Position(position.i - 1, position.j, position, position.length + 1);
                     }else{
                         throw new IllegalStateException();
                     }
                 } else if (fromAbove) {
                     if (this.grid[position.i][position.j] == Trace.VERTICAL_TRACE) {
-                        stack.push(new Position(position.i + 1, position.j, position, position.length + 1));
+                        next = new Position(position.i + 1, position.j, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_LEFT) {
-                        stack.push(new Position(position.i, position.j - 1, position, position.length + 1));
+                        next = new Position(position.i, position.j - 1, position, position.length + 1);
                     } else if (this.grid[position.i][position.j] == Trace.Corner.ABOVE_RIGHT) {
-                        stack.push(new Position(position.i, position.j + 1, position, position.length + 1));
+                        next = new Position(position.i, position.j + 1, position, position.length + 1);
                     }else{
                         throw new IllegalStateException();
                     }
                 } else {
                     throw new IllegalStateException("Error in the mainboard!");
                 }
+
+                stack.push(next);
             }
         }
         
