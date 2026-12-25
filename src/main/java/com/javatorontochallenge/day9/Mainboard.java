@@ -315,6 +315,8 @@ public class Mainboard {
         final int gridSize = visited.length * visited[0].length;
         final int finalLength = gridSize - obstructions;
 
+        boolean unvisitedNodesAreReachable = true;
+
         while (!stack.isEmpty()) {
 
             position = stack.pop();
@@ -356,11 +358,11 @@ public class Mainboard {
             visited[position.i][position.j] = true;
             // decrementNeighbours(position, countNeighbours);
 
-            if(position.length % 1000 == 1){
+            if(!unvisitedNodesAreReachable || position.length % 1000 == 1){
                 final int qtNodesUnvisited = finalLength - position.length;
-                final boolean nodesAreReachable = verifyNodesAreReachable(position, visited, qtNodesUnvisited,
+                unvisitedNodesAreReachable = verifyUnvisitedNodesAreReachable(position, visited, qtNodesUnvisited,
                         visitedNodesReachable, nextTokenVisited++);
-                if (!nodesAreReachable) {
+                if (!unvisitedNodesAreReachable) {
                     // printPath(position);
                     visited[position.i][position.j] = false;
                     continue;
@@ -535,7 +537,7 @@ public class Mainboard {
         throw new IllegalStateException("Deu ruim!");
     }
 
-    boolean verifyNodesAreReachable(Position position, boolean visited[][], final int qtNodesUnvisited,
+    boolean verifyUnvisitedNodesAreReachable(Position position, boolean visited[][], final int qtNodesUnvisited,
             int visitedNodesReachable[][], int nextTokenVisited) {
 
         Deque<Position> stack = new ArrayDeque<>();
