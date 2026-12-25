@@ -49,8 +49,7 @@ public class AppTest {
 
     @Test
     public void testDay9_2_test3(){
-        System.out.println(App.calculateTimeToPrintFull("/day9/input.txt"));
-        // assertEquals(2663193l, App.calculateTimeToPrintFull("/day9/input.txt"));
+        assertEquals(8740966149l, App.calculateTimeToPrintFull("/day9/input.txt"));
     }
 
 }
