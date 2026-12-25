@@ -290,7 +290,7 @@ public class Mainboard {
         Position firstNode = position;
         Position firstNodeEnd = null;
 
-        
+        int [][] countNeighbours = countNeighbours();
 
         final int gridSize = visited.length * visited[0].length;
         final int finalLength = gridSize - obstructions;
@@ -301,15 +301,17 @@ public class Mainboard {
 
             if(position.length == -1){
                 visited[position.i][position.j] = false;
+                incrementNeighbours(position, countNeighbours);
                 continue;
             }
-                      
+
             if (position.length == finalLength) {
                 if(position.i == firstNode.i && position.j == firstNode.j){
                     return position;
                 }
                 else{
                     visited[position.i][position.j] = false;
+                    incrementNeighbours(position, countNeighbours);
                     continue;
                 }
             }
@@ -321,11 +323,19 @@ public class Mainboard {
             stack.push(new Position(position.i, position.j, null, -1));
             
             visited[position.i][position.j] = true;
+            decrementNeighbours(position, countNeighbours);
+
+            if(!validNeighbours(position, countNeighbours, visited)){
+                visited[position.i][position.j] = false;
+                incrementNeighbours(position, countNeighbours);
+            }
 
             if(firstNodeEnd != null 
                 && visited[firstNodeEnd.i][firstNodeEnd.j]
                 && position.length < finalLength - 1){
                 visited[position.i][position.j] = false;
+                incrementNeighbours(position, countNeighbours);
+                // printPath(position);
                 continue;
             }
 
@@ -415,6 +425,7 @@ public class Mainboard {
 
                 if(onlyOption == null && bestNodesOrder.isEmpty()){
                     visited[position.i][position.j] = false;
+                    incrementNeighbours(position, countNeighbours);
                     continue;
                 }
 
@@ -478,6 +489,107 @@ public class Mainboard {
         }
         
         throw new IllegalStateException("Deu ruim!");
+    }
+
+    boolean validNeighbours(Position p, int [][] countNeighbours, boolean [][] visited){
+        boolean moreThanOneNeighbourInvalid = false;
+        if(p.i - 1 >= 0 && !visited[p.i - 1][p.j]){
+            if(countNeighbours[p.i - 1][p.j] == 0){
+                return false;
+            }else if(countNeighbours[p.i - 1][p.j] == 1){
+                moreThanOneNeighbourInvalid = true;
+            }
+        }
+        if(p.i + 1 <= this.lastI && !visited[p.i + 1][p.j]){
+            if(countNeighbours[p.i + 1][p.j] == 0){
+                return false;
+            }else if(countNeighbours[p.i + 1][p.j] == 1){
+                if(moreThanOneNeighbourInvalid){
+                    return false;
+                }
+                moreThanOneNeighbourInvalid = true;
+            }
+        }
+        if(p.j - 1 >= 0 && !visited[p.i][p.j - 1]){
+            if(countNeighbours[p.i][p.j - 1] == 0){
+                return false;
+            }else if(countNeighbours[p.i][p.j - 1] == 1){
+                if(moreThanOneNeighbourInvalid){
+                    return false;
+                }
+                moreThanOneNeighbourInvalid = true;
+            }            
+        }
+        if(p.j + 1 <= this.lastJ && !visited[p.i][p.j + 1]){
+            if(countNeighbours[p.i][p.j + 1] == 0){
+                return false;
+            }else if(countNeighbours[p.i][p.j + 1] == 1){
+                if(moreThanOneNeighbourInvalid){
+                    return false;
+                }
+            }            
+        }
+        
+        return true;
+    }
+
+    public void decrementNeighbours(Position p, int [][] countNeighbours){
+        if(p.i - 1 >= 0){
+            countNeighbours[p.i - 1][p.j]--;
+        }
+        if(p.i + 1 <= this.lastI){
+            countNeighbours[p.i + 1][p.j]--;
+        }
+        if(p.j - 1 >= 0){
+            countNeighbours[p.i][p.j - 1]--;
+        }
+        if(p.j + 1 <= this.lastJ){
+            countNeighbours[p.i][p.j + 1]--;
+        }
+    }
+
+    public void incrementNeighbours(Position p, int [][] countNeighbours){
+        if(p.i - 1 >= 0){
+            countNeighbours[p.i - 1][p.j]++;
+        }
+        if(p.i + 1 <= this.lastI){
+            countNeighbours[p.i + 1][p.j]++;
+        }
+        if(p.j - 1 >= 0){
+            countNeighbours[p.i][p.j - 1]++;
+        }
+        if(p.j + 1 <= this.lastJ){
+            countNeighbours[p.i][p.j + 1]++;
+        }
+    }
+
+    public int [][] countNeighbours() {
+        int [][] result = new int[this.grid.length][this.grid[0].length];
+        for(int i = 0; i < this.grid.length; i++){
+            for(int j = 0; j < this.grid[0].length; j++){
+                TraceStatus above = above(i, j);
+                TraceStatus below = below(i, j);
+                TraceStatus left  = left(i, j);
+                TraceStatus right = right(i, j);
+
+                int count = 0;
+                if(above.available){
+                    count++;
+                }
+                if(below.available){
+                    count++;
+                }
+                if(left.available){
+                    count++;
+                }
+                if(right.available){
+                    count++;
+                }
+                result[i][j] = count;
+            }
+        }
+
+        return result;
     }
 
     record PositionCost(Position p, int cost){}
